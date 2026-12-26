@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#11120f">
-<meta name="description" content="Odsjaj · Sedam fotografskih serija, 2024–2026.">
+<meta name="description" content="Odsjaj · Fotografske serije.">
 <title>Odsjaj · Fotografije</title>
 <style>
 :root{color-scheme:dark;--bg:#10110f;--paper:#f6f2e9;--gray:#b3b3a9;--rule:#393a35;--sage:#dae3c4;--edge:clamp(20px,5vw,110px);--serif:Georgia,'Times New Roman',serif}
@@ -48,16 +48,16 @@ h1{font-size:clamp(64px,7.6vw,165px)}
 .index{font-variant-numeric:tabular-nums;letter-spacing:.12em;gap:14px;margin-right:16px}
 .track{height:1px;width:clamp(40px,6vw,112px);background:#ffffff5c}
 .track i{height:2px;display:block;background:var(--paper);transform:translateY(-.5px)}
-.prev,.next,.close{display:grid;place-items:center;width:clamp(46px,3.6vw,68px);aspect-ratio:1;border:1px solid #ffffff80;border-radius:50%;transition:color .2s,background .2s}
-.prev:hover,.next:hover,.close:hover{background:var(--paper);color:var(--bg)}
+.hero .prev,.hero .next{display:grid;place-items:center;width:clamp(46px,3.6vw,68px);aspect-ratio:1;border:1px solid #ffffff80;border-radius:50%;transition:color .2s,background .2s}
+.hero .prev:hover,.hero .next:hover{background:var(--paper);color:var(--bg)}
 .wrap{padding-inline:var(--edge);max-width:2200px;margin:auto}
 .sectionHead{padding:clamp(42px,4.4vw,88px) 0 clamp(26px,2.3vw,52px);align-items:baseline}
 .sectionHead h2,.contact h2{font-size:clamp(44px,4.5vw,99px)}
 sup{font:12px 'Segoe UI',sans-serif;letter-spacing:.06em;vertical-align:top;display:inline-block;margin:.65em 0 0 14px;color:var(--sage)}
 .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(38px,4vw,84px) clamp(24px,2.6vw,56px);padding-bottom:8vw}
-.tile:last-child{grid-column:1/-1}
+.tile:last-child:nth-child(odd){grid-column:1/-1}
 .strip{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:clamp(3px,.32vw,7px);height:clamp(140px,17vw,365px)}
-.tile:last-child .strip{height:clamp(180px,22vw,445px);grid-template-columns:repeat(4,1fr)}
+.tile:last-child:nth-child(odd) .strip{height:clamp(180px,22vw,445px);grid-template-columns:repeat(4,1fr)}
 .strip span{min-width:0;overflow:hidden;background:#1b1b17}
 .strip img{transform:scale(1.08);transition:transform .65s}
 .tile:hover img,.tile:focus-visible img{transform:scale(1.17)}
@@ -81,24 +81,36 @@ footer{border-top:1px solid var(--rule)}
 .toggle[aria-pressed=true]:before{background:var(--sage)}
 .spread{display:grid;gap:clamp(14px,2.5vw,56px);margin-bottom:clamp(52px,7.5vw,154px);align-items:center}
 .spread.double{grid-template-columns:repeat(2,minmax(0,1fr))}
-.spread:not(.double){width:min(100%,110svh);margin-inline:auto}
+.spread:not(.double):not(.triple){width:min(100%,110svh);margin-inline:auto}
 .frame{cursor:zoom-in;width:100%;display:block}
 .frame img{height:auto;max-height:77svh;object-fit:contain}
-figcaption,.caption{font:italic clamp(18px,1.45vw,32px) var(--serif);letter-spacing:-.015em;text-align:center;color:#d4d2c9;margin-top:15px}
-.silent figcaption,.silent .caption{visibility:hidden}
+figcaption{font:italic clamp(18px,1.45vw,32px) var(--serif);letter-spacing:-.015em;text-align:center;color:#d4d2c9;margin-top:15px}
+.silent figcaption{visibility:hidden}
 .forward{display:flex;flex-direction:column;align-items:center;padding:clamp(44px,6vw,110px) 0;gap:18px;border-top:1px solid var(--rule)}
 .forward h2{font-size:clamp(31px,4.4vw,100px)}
 .forward svg{width:.7em;height:.7em}
 dialog{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;background:#0a0b09;color:inherit;padding:0;border:0}
 dialog::backdrop{background:#0a0b09}
 body:has(dialog[open]){overflow:hidden}
-.viewer{display:grid;height:100%;grid-template-rows:74px minmax(0,1fr) 80px;padding-inline:3vw}
-.viewer .close{width:42px;border-color:var(--rule)}
-#stage{display:flex;align-items:center;justify-content:center;gap:2vw;touch-action:pan-y pinch-zoom}
-#stage img{min-width:0;min-height:0;object-fit:contain}
-.viewer .caption{margin:0}
-.viewer .row{gap:12px}
-.viewer .title{font:normal 23px var(--serif);letter-spacing:-.03em}
+/* The artwork keeps the same position whether controls are shown or hidden. */
+.viewer{position:relative;width:100%;height:100%;isolation:isolate;cursor:none}
+#stage{display:flex;align-items:center;justify-content:center;gap:2vw;touch-action:pan-y pinch-zoom;outline:none;width:100%;height:100%;padding:clamp(8px,2.5vmin,34px) clamp(8px,3vw,64px)}
+#stage img{flex:1 1 0;min-width:0;min-height:0;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.viewer button{position:absolute;display:grid;place-items:center;width:clamp(48px,4.4vw,76px);height:clamp(78px,14vh,160px);top:50%;transform:translateY(-50%);border:0;background:none;color:white;opacity:0;pointer-events:none;transition:opacity .22s ease;outline-offset:-5px}
+.viewer svg{width:24px;height:24px;stroke-width:1.25;filter:drop-shadow(0 1px 3px #000b)}
+.viewer .prev{left:env(safe-area-inset-left,0px)}
+.viewer .next{right:env(safe-area-inset-right,0px)}
+.viewer .close,.viewer .fullscreen{right:env(safe-area-inset-right,0px);top:env(safe-area-inset-top,0px);height:clamp(48px,4.4vw,76px);transform:none}
+.viewer .fullscreen{right:calc(env(safe-area-inset-right,0px) + clamp(48px,4.4vw,76px))}
+.viewer:fullscreen{background:#0a0b09}
+.viewer:-webkit-full-screen{background:#0a0b09}
+.viewer.full #stage{padding:0}
+.viewer .fullscreen svg,.viewer .close svg{width:20px;height:20px}
+.viewer.awake{cursor:default}
+.viewer.awake button{opacity:.55;pointer-events:auto;transition-duration:.14s}
+.viewer.awake button:hover,.viewer button:focus-visible{opacity:1;pointer-events:auto}
+.viewer button[hidden]{display:none}
+@media(max-width:760px){#stage{padding:8px}.viewer svg{width:21px;height:21px}}
 @media(max-width:760px){
  .bar{height:70px}nav{gap:16px;font-size:10px;letter-spacing:.09em}.languages{gap:6px}
  .hero{height:77svh;min-height:510px;padding-bottom:26px}
@@ -107,21 +119,25 @@ body:has(dialog[open]){overflow:hidden}
  .hero img{object-position:var(--mobile)}
  .controls{width:100%}.index{margin-right:auto}.track{width:16vw}
  .list{grid-template-columns:1fr;padding-bottom:60px}
- .strip,.tile:last-child .strip{height:40vw}
+ .strip,.tile:last-child:nth-child(odd) .strip{height:40vw}
  .tile .row{padding-top:12px}.tile .inline{gap:11px}
  .contact{display:grid}.credit{letter-spacing:.06em}
  .spread.double{grid-template-columns:1fr;gap:44px}.spread.double.pair{gap:16px}
  .spread{margin-bottom:48px}
  .chapter{padding-top:20px}
  .chapter h1{font-size:clamp(40px,10vw,75px)}
- .viewer{grid-template-rows:64px minmax(0,1fr) 70px}
- .viewer .title{font-size:18px}
- .viewer .meta{letter-spacing:.09em}
 }
 @media(orientation:portrait){#stage{flex-direction:column}}
-@media(max-height:530px) and (orientation:landscape){.viewer{grid-template-rows:49px minmax(0,1fr) 52px}.viewer .close,.viewer .next,.viewer .prev{width:38px}.hero{min-height:380px}.hero h1{margin:10px 0;font-size:52px}.heroEnd{flex-direction:row;align-items:end}.controls{width:auto}.index{display:none}}
-@media(max-width:369px){.brand{font-size:27px}nav{gap:10px}.languages{gap:3px}.viewer .title{font-size:16px}}
+@media(max-height:530px) and (orientation:landscape){.hero{min-height:380px}.hero h1{margin:10px 0;font-size:52px}.heroEnd{flex-direction:row;align-items:end}.controls{width:auto}.index{display:none}}
+@media(max-width:369px){.brand{font-size:27px}nav{gap:10px}.languages{gap:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.strip,.tile:last-child:nth-child(odd) .strip{grid-template-columns:repeat(var(--cells),minmax(0,1fr))}
+.spread.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+.spread.pair{gap:clamp(6px,1vw,20px)}
+#stage{min-height:0;min-width:0;overflow:hidden}
+h1,h2,h3,figcaption{overflow-wrap:anywhere}
+@media(max-width:760px){.spread.triple{grid-template-columns:1fr;gap:36px}.spread.triple.pair{gap:16px}}
 </style>
 </head>
 <body>
@@ -130,11 +146,12 @@ body:has(dialog[open]){overflow:hidden}
 <footer id="kontakt"></footer>
 <dialog id="light"></dialog>
 <script>
-const [series,photos,email]=[[{"slug":"sa-druge-strane","names":["Sa druge strane","On the Other Side"],"hero":"065","spreads":[["092"],["053","047"],["L44","L52"],["065"],["072","018"],["L19","110"],["146"],["126"]],"cover":["065","047","L44","146"],"pairs":false},{"slug":"ruke","names":["Ruke","Hands"],"hero":"006","spreads":[["006"],["032","061"],["122"],["020","062"],["129","002"],["L54"],["113","013"],["141"]],"cover":["006","129","L54","013"],"pairs":false},{"slug":"do-mora","names":["Do mora","To the Sea"],"hero":"144","spreads":[["L30"],["144","010"],["079"],["052"],["145","054"],["089"],["022","L12"],["036"],["048"]],"cover":["L30","144","052","089"],"pairs":false},{"slug":"slobodno","names":["Slobodno","Free"],"hero":"L24","spreads":[["L24"],["039","041"],["L49","L01"],["107"],["L43"],["L38"]],"cover":["L24","039","107","L38"],"pairs":false},{"slug":"kasno","names":["Kasno","Late"],"hero":"059","spreads":[["140","L53"],["124"],["095","077"],["059"],["L35"],["L41"],["L50"]],"cover":["L53","077","059","L50"],"pairs":false},{"slug":"razmak","names":["Razmak","Interval"],"hero":"L45","spreads":[["L45","L46"],["L07","L08"],["078","L40"],["L04","L05"]],"cover":["L07","L08","L04","L05"],"pairs":true},{"slug":"moji","names":["Moji","My People"],"hero":"074","spreads":[["L22"],["L34","L51"],["071"],["084","074"],["014"]],"cover":["L34","L51","071","074"],"pairs":false}],{"092":{"src":"foto/8693115036f96cef06a9.webp","w":2048,"h":1365,"names":["Gore","Above"],"alt":["Na spratu","Upstairs"]},"053":{"src":"foto/b5075c6790824da397bb.webp","w":2048,"h":1365,"names":["Prolaz","Passage"],"alt":["Mat vrata","Frosted Door"]},"047":{"src":"foto/6d595160c6a767ab0f77.webp","w":2048,"h":1365,"names":["Dah","Breath"],"alt":["Broj 2019","2019"],"thumb":"foto/1102a946d05e96f57bc0.webp"},"L44":{"src":"foto/c04fccce6e67b16b96a8.webp","w":2048,"h":1365,"names":["Smene","Shifts"],"alt":["Dva svetla","Two Lights"],"thumb":"foto/8c8dc1b5f0eb2fcf498d.webp"},"065":{"src":"foto/62d8608ffc06165911b9.webp","w":2048,"h":1365,"names":["Inkognito","Incognito"],"alt":["Crvena vrata","Red Doors"],"thumb":"foto/cb57b10cc27ea2cedb29.webp"},"072":{"src":"foto/dfc635e036c90dac1eb7.webp","w":1365,"h":2048,"names":["Ovde","Here"],"alt":["Dlan na staklu","Palm on Glass"]},"018":{"src":"foto/cc7c6565807930525b60.webp","w":2048,"h":1364,"names":["Napolje","Out"],"alt":["Nagnut napolje","Leaning Out"]},"L19":{"src":"foto/e3a83643e2873f42ac06.webp","w":2048,"h":1364,"names":["Zajedno","Together"],"alt":["Red do prozora","Window Row"]},"110":{"src":"foto/c761deacada7ee8b4675.webp","w":2048,"h":1365,"names":["Daljina","Distance"],"alt":["Do prozora","Window Seat"]},"146":{"src":"foto/2e7ab06e41494bb78ac1.webp","w":2048,"h":1365,"names":["Uspomena","Keepsake"],"alt":["Dva prozora","Two Windows"],"thumb":"foto/623ce8b6a88f2ec797d9.webp"},"126":{"src":"foto/bff1a76b7d0ff2b4b6e2.webp","w":2048,"h":1365,"names":["Preko","Across"],"alt":["Plava sedišta","Blue Seats"]},"006":{"src":"foto/f05422ef5bcae8cb6d25.webp","w":2048,"h":1365,"names":["Pravac","Direction"],"alt":["Između boja","Between Colors"],"thumb":"foto/a4c38178194424fbe21f.webp"},"032":{"src":"foto/adf7a7df2d38742cdf48.webp","w":2048,"h":1365,"names":["Teret","Burden"],"alt":["Suncobran na nogama","Walking Parasol"]},"061":{"src":"foto/a53b132650bf190192c8.webp","w":2048,"h":1365,"names":["Lakoća","Lightness"],"alt":["U vazduhu","In the Air"]},"122":{"src":"foto/dc5da21515c8b4099e01.webp","w":2048,"h":1365,"names":["Zastoj","Standstill"],"alt":["Popravka","Repairs"]},"020":{"src":"foto/3cb342c7fbc9618855a0.webp","w":2048,"h":1365,"names":["Poziv","Call"],"alt":["Usred koraka","Midstep"]},"062":{"src":"foto/7d135a6af3c8d4ffa030.webp","w":2048,"h":1365,"names":["Stižem","Coming"],"alt":["Uz autobus","Running by a Bus"]},"129":{"src":"foto/d549f1692fff38492194.webp","w":2048,"h":1365,"names":["Opet","Again"],"alt":["Još jedan krug","One More Ride"],"thumb":"foto/0624760088815d5b03c3.webp"},"002":{"src":"foto/bb072ce43700dde6b3f1.webp","w":2048,"h":1365,"names":["Poverenje","Trust"],"alt":["U ružičastom","In Pink"]},"L54":{"src":"foto/e31de13179d09d6f55bb.webp","w":2048,"h":1365,"names":["Oslonac","Support"],"alt":["Na ramenu","On the Shoulder"],"thumb":"foto/f9c210e7a0c06ac3b548.webp"},"113":{"src":"foto/18554db5b8f8b5b8bee4.webp","w":2048,"h":1365,"names":["Potez","Move"],"alt":["Partija","Chess Players"]},"013":{"src":"foto/e74d8a4380a4986ddb79.webp","w":2048,"h":1365,"names":["Talas","Wave"],"alt":["Aplauz","Applause"],"thumb":"foto/3b8cb4a749489a3da4a7.webp"},"141":{"src":"foto/f1d23f54e4f809770636.webp","w":2048,"h":1365,"names":["Dosta","Enough"],"alt":["Lepet","Flurry"]},"L30":{"src":"foto/9a3b52be87b60388843f.webp","w":2048,"h":1365,"names":["Letovanje","Holiday"],"alt":["Gradska plaža","City Beach"],"thumb":"foto/a9dd0b0cd5a6812a3ff2.webp"},"144":{"src":"foto/ccee5950c6deea015ef1.webp","w":2048,"h":1365,"names":["Ivica","Edge"],"alt":["Ružičasti zid","Pink Wall"],"thumb":"foto/e0038b8a8e41cd7f1d07.webp"},"079":{"src":"foto/f2e7c9f42832af446b2d.webp","w":2048,"h":1365,"names":["Podne","Noon"],"alt":["Ispod suncobrana","Under the Parasols"]},"052":{"src":"foto/3971c2121e8ffb497e13.webp","w":2048,"h":1365,"names":["Više","Higher"],"alt":["Na ramenima","On Shoulders"],"thumb":"foto/9a46324851ddbb864f36.webp"},"145":{"src":"foto/e1fed03adc5895a7d618.webp","w":2048,"h":1365,"names":["Ponuda","Offer"],"alt":["Zalogaj","An Offering"]},"054":{"src":"foto/06763b0ead4e0e5959b7.webp","w":2048,"h":1365,"names":["Metež","Commotion"],"alt":["Jato","The Flock"]},"089":{"src":"foto/5a02a997d418ffb9ee79.webp","w":2048,"h":1365,"names":["Konac","Thread"],"alt":["Zmaj","Kite"],"thumb":"foto/ceb35bc01cbac613c10e.webp"},"022":{"src":"foto/e070fcb47ca53ea9aa75.webp","w":2048,"h":1365,"names":["Strpljenje","Patience"],"alt":["Struna","The Line"]},"L12":{"src":"foto/24f73651ebc0a5979838.webp","w":2048,"h":1365,"names":["Sam","Alone"],"alt":["Daleko od jedara","Far from the Sails"]},"036":{"src":"foto/f0b9eefdd1b541044fb9.webp","w":2048,"h":1365,"names":["Mera","Measure"],"alt":["Stubovi","Posts"]},"048":{"src":"foto/2ef091c64007f7e642c2.webp","w":2048,"h":1365,"names":["Zamalo","Almost"],"alt":["Tik iznad vode","Just Above the Water"]},"L24":{"src":"foto/b526f9b874f1ce1c0c6a.webp","w":2048,"h":1365,"names":["Oglas","Vacancy"],"alt":["Slobodno mesto","Vacancy"],"thumb":"foto/b8ca907cfe2e96eca65f.webp"},"039":{"src":"foto/a25071e3cd40e3e5f876.webp","w":2048,"h":1365,"names":["Udvoje","Duet"],"alt":["Dve stolice","Two Chairs"],"thumb":"foto/bc7351e26f1f5fdfefcf.webp"},"041":{"src":"foto/c7d9c5308adca614508b.webp","w":2048,"h":1365,"names":["Dogovor","Rendezvous"],"alt":["Sto pod drvećem","Table Under Trees"]},"L49":{"src":"foto/6e6e5420e4ae548dbb73.webp","w":1365,"h":2048,"names":["Red","Queue"],"alt":["Na vratima","In the Doorway"]},"L01":{"src":"foto/663a4df036f12fc4466d.webp","w":2048,"h":1365,"names":["Proba","Rehearsal"],"alt":["Publika","The Audience"]},"107":{"src":"foto/6d8cb2d05b800c7f1dec.webp","w":2048,"h":1365,"names":["Raspored","Arrangement"],"alt":["Crvene stolice","Red Chairs"],"thumb":"foto/6e8676bbf77c119af201.webp"},"L43":{"src":"foto/eac158b09841ea09f7a4.webp","w":2048,"h":1365,"names":["Predah","Respite"],"alt":["Iza kioska","Behind the Kiosk"]},"L38":{"src":"foto/56783e032d6048e11189.webp","w":2048,"h":1365,"names":["Sve","Everything"],"alt":["S pogledom","With a View"],"thumb":"foto/a1206c182530c1ba429f.webp"},"140":{"src":"foto/1ad63ecb52033ac5b4e2.webp","w":2048,"h":1365,"names":["Uvod","Prelude"],"alt":["Na balkonu","On the Balcony"]},"L53":{"src":"foto/07c520abb5f7e2c10207.webp","w":2048,"h":1365,"names":["Dežurstvo","Vigil"],"alt":["Rub svetla","At the Edge of Light"],"thumb":"foto/1bb6447b1424d83a33f8.webp"},"124":{"src":"foto/b95a764d1cc10c574fb9.webp","w":2048,"h":1365,"names":["Silazak","Descent"],"alt":["Posle posla","After Work"]},"095":{"src":"foto/feb09f268814548d8cd2.webp","w":2048,"h":1365,"names":["Otvoreno","Open"],"alt":["Noćni šalter","Night Window"]},"077":{"src":"foto/a9f574921352a2268644.webp","w":2048,"h":1365,"names":["Žar","Ember"],"alt":["Žuti izlog","Yellow Shopfront"],"thumb":"foto/51429b8d614c8bc16c61.webp"},"059":{"src":"foto/a0aea3ce1f45f099bc65.webp","w":2048,"h":1365,"names":["Zaklon","Shelter"],"alt":["Crveni kišobran","Red Umbrella"],"thumb":"foto/0c348be149d16df200d7.webp"},"L41":{"src":"foto/87f4c5e18eadb3059157.webp","w":2048,"h":1365,"names":["Budni","Awake"],"alt":["Još neko je budan","Someone’s Still Up"]},"L50":{"src":"foto/d6c958dc633b79d1865e.webp","w":2048,"h":1365,"names":["Muk","Hush"],"alt":["Pod lampom","Under the Lamp"],"thumb":"foto/2eae7e5ddf251e1e4412.webp"},"L45":{"src":"foto/bcd4b422c58a3e4b5d39.webp","w":2048,"h":1365,"names":["Dolazak","Arrival"],"alt":["U susret · I","Passing · I"]},"L46":{"src":"foto/af46136903eace6b067e.webp","w":2048,"h":1365,"names":["Odlazak","Departure"],"alt":["U susret · II","Passing · II"]},"L07":{"src":"foto/0e8961c8d1116df79b28.webp","w":2048,"h":1365,"names":["Prolazi","Passing"],"alt":["Dve sekunde · I","Two Seconds · I"],"thumb":"foto/5a578021e89c49dab253.webp"},"L08":{"src":"foto/79c664c3e478238fb3d4.webp","w":2048,"h":1365,"names":["Ostaje","Staying"],"alt":["Dve sekunde · II","Two Seconds · II"],"thumb":"foto/6de5224902840b2b2c1b.webp"},"078":{"src":"foto/6078466abc6a3f6c756f.webp","w":2048,"h":1365,"names":["Udah","Inhale"],"alt":["Na kapiji","At the Gate"]},"L40":{"src":"foto/c43c004da727e21ed975.webp","w":2048,"h":1365,"names":["Izdah","Exhale"],"alt":["Zamah","A Swing"]},"L04":{"src":"foto/f9868efe75eabb4288cf.webp","w":2048,"h":1365,"names":["Još","Still"],"alt":["Na prstima","Perched"],"thumb":"foto/3253d87fc3ed796f2ca4.webp"},"L05":{"src":"foto/4f937a9cdc2524a177e3.webp","w":2048,"h":1365,"names":["Već","Already"],"alt":["Šesnaest sekundi kasnije","Sixteen Seconds Later"],"thumb":"foto/c34f22aea354e4f88571.webp"},"L22":{"src":"foto/af4bf2f1cf86d1661da2.webp","w":2048,"h":1365,"names":["Popodne","Afternoon"],"alt":["Popodne u sobi","Afternoon Indoors"]},"L34":{"src":"foto/1e42c499e22420947f43.webp","w":2048,"h":1365,"names":["Obično","Ordinary"],"alt":["Posle ručka","After Lunch"],"thumb":"foto/55e901681dfd51da50f7.webp"},"L51":{"src":"foto/9bb67edef85b91759f9c.webp","w":2048,"h":1365,"names":["Blizu","Close"],"alt":["Kroz roletne","Through the Blinds"],"thumb":"foto/245c4a5375ec6c898b48.webp"},"071":{"src":"foto/dd0d31123333e0d08096.webp","w":2048,"h":1365,"names":["Sreća","Joy"],"alt":["Dve ruke","Two Hands"],"thumb":"foto/cca7dbad11510d5a275e.webp"},"084":{"src":"foto/febffb0c9a634af5d069.webp","w":2048,"h":1365,"names":["Rod","Kin"],"alt":["Ispod loze","Under the Vine"]},"074":{"src":"foto/5f784494d1e9aedbd4b1.webp","w":2048,"h":1365,"names":["Kući","Homeward"],"alt":["Dve senke","Two Shadows"],"thumb":"foto/ff77a0320c559a921620.webp"},"014":{"src":"foto/4ef142fc699cf89f64bb.webp","w":2048,"h":1365,"names":["Trag","Trace"],"alt":["Prazna fotelja","Empty Armchair"]},"L52":{"src":"foto/6f802bdfb1f440b6a888.webp","w":2048,"h":1365,"names":["Sloj","Layer"],"alt":["Preko obraza","Across Her Cheek"]},"010":{"src":"foto/56d97e1b54f3552e106a.webp","w":2048,"h":1365,"names":["Iza","Beyond"],"alt":["Iza crvenog zida","Behind the red wall"]},"L35":{"src":"foto/1807aa91e7518eae1bad.webp","w":2048,"h":1365,"names":["Priviđenje","Apparition"],"alt":["Ispod mosta","Under the Bridge"]}},"milosh.j89@gmail.com"];
+const [series,photos,email,years]=[[{"names":["Sa druge strane","On the Other Side"],"slug":"sa-druge-strane","hero":"065","pos":"60% 36%","cover":["065","047","L44","146"],"rows":[{"ids":["092"],"join":false},{"ids":["053","047"],"join":false},{"ids":["L44","L52"],"join":false},{"ids":["065"],"join":false},{"ids":["072","018"],"join":false},{"ids":["L19","110"],"join":false},{"ids":["146"],"join":false},{"ids":["126"],"join":false}]},{"names":["Ruke","Hands"],"slug":"ruke","hero":"006","pos":"50% 72%","cover":["006","129","L54","013"],"rows":[{"ids":["006"],"join":false},{"ids":["032","061"],"join":false},{"ids":["122"],"join":false},{"ids":["020","062"],"join":false},{"ids":["129","002"],"join":false},{"ids":["L54"],"join":false},{"ids":["113","013"],"join":false},{"ids":["141"],"join":false}]},{"names":["Do mora","To the Sea"],"slug":"do-mora","hero":"144","pos":"50% 75%","cover":["L30","144","052","089"],"rows":[{"ids":["L30"],"join":false},{"ids":["144","010"],"join":false},{"ids":["079"],"join":false},{"ids":["052"],"join":false},{"ids":["145","054"],"join":false},{"ids":["089"],"join":false},{"ids":["022","L12"],"join":false},{"ids":["036"],"join":false},{"ids":["048"],"join":false}]},{"names":["Slobodno","Free"],"slug":"slobodno","hero":"L24","pos":"50% 67%","cover":["L24","039","107","L38"],"rows":[{"ids":["L24"],"join":false},{"ids":["039","041"],"join":false},{"ids":["L49","L01"],"join":false},{"ids":["107"],"join":false},{"ids":["L43"],"join":false},{"ids":["L38"],"join":false}]},{"names":["Kasno","Late"],"slug":"kasno","hero":"059","pos":"50% 55%","cover":["L53","077","059","L50"],"rows":[{"ids":["140","L53"],"join":false},{"ids":["124"],"join":false},{"ids":["095","077"],"join":false},{"ids":["059"],"join":false},{"ids":["L35"],"join":false},{"ids":["L41"],"join":false},{"ids":["L50"],"join":false}]},{"names":["Razmak","Interval"],"slug":"razmak","hero":"L45","pos":"50% 55%","cover":["L07","L08","L04","L05"],"rows":[{"ids":["L45","L46"],"join":true},{"ids":["L07","L08"],"join":true},{"ids":["078","L40"],"join":true},{"ids":["L04","L05"],"join":true}]},{"names":["Moji","My People"],"slug":"moji","hero":"074","pos":"50% 64%","cover":["L34","L51","071","074"],"rows":[{"ids":["L22"],"join":false},{"ids":["L34","L51"],"join":false},{"ids":["071"],"join":false},{"ids":["084","074"],"join":false},{"ids":["014"],"join":false}]}],{"092":{"src":"foto/8693115036f96cef06a9.webp","w":2048,"h":1365,"names":["Gore","Above"],"alt":["Na spratu","Upstairs"]},"053":{"src":"foto/b5075c6790824da397bb.webp","w":2048,"h":1365,"names":["Prolaz","Passage"],"alt":["Mat vrata","Frosted Door"]},"047":{"src":"foto/6d595160c6a767ab0f77.webp","w":2048,"h":1365,"names":["Dah","Breath"],"alt":["Broj 2019","2019"],"thumb":"foto/1102a946d05e96f57bc0.webp"},"L44":{"src":"foto/c04fccce6e67b16b96a8.webp","w":2048,"h":1365,"names":["Smene","Shifts"],"alt":["Dva svetla","Two Lights"],"thumb":"foto/8c8dc1b5f0eb2fcf498d.webp"},"L52":{"src":"foto/6f802bdfb1f440b6a888.webp","w":2048,"h":1365,"names":["Sloj","Layer"],"alt":["Preko obraza","Across Her Cheek"]},"065":{"src":"foto/62d8608ffc06165911b9.webp","w":2048,"h":1365,"names":["Inkognito","Incognito"],"alt":["Crvena vrata","Red Doors"],"thumb":"foto/cb57b10cc27ea2cedb29.webp"},"072":{"src":"foto/dfc635e036c90dac1eb7.webp","w":1365,"h":2048,"names":["Ovde","Here"],"alt":["Dlan na staklu","Palm on Glass"]},"018":{"src":"foto/cc7c6565807930525b60.webp","w":2048,"h":1364,"names":["Napolje","Out"],"alt":["Nagnut napolje","Leaning Out"]},"L19":{"src":"foto/e3a83643e2873f42ac06.webp","w":2048,"h":1364,"names":["Zajedno","Together"],"alt":["Red do prozora","Window Row"]},"110":{"src":"foto/c761deacada7ee8b4675.webp","w":2048,"h":1365,"names":["Daljina","Distance"],"alt":["Do prozora","Window Seat"]},"146":{"src":"foto/2e7ab06e41494bb78ac1.webp","w":2048,"h":1365,"names":["Uspomena","Keepsake"],"alt":["Dva prozora","Two Windows"],"thumb":"foto/623ce8b6a88f2ec797d9.webp"},"126":{"src":"foto/bff1a76b7d0ff2b4b6e2.webp","w":2048,"h":1365,"names":["Preko","Across"],"alt":["Plava sedišta","Blue Seats"]},"006":{"src":"foto/f05422ef5bcae8cb6d25.webp","w":2048,"h":1365,"names":["Pravac","Direction"],"alt":["Između boja","Between Colors"],"thumb":"foto/a4c38178194424fbe21f.webp"},"032":{"src":"foto/adf7a7df2d38742cdf48.webp","w":2048,"h":1365,"names":["Teret","Burden"],"alt":["Suncobran na nogama","Walking Parasol"]},"061":{"src":"foto/a53b132650bf190192c8.webp","w":2048,"h":1365,"names":["Lakoća","Lightness"],"alt":["U vazduhu","In the Air"]},"122":{"src":"foto/dc5da21515c8b4099e01.webp","w":2048,"h":1365,"names":["Zastoj","Standstill"],"alt":["Popravka","Repairs"]},"020":{"src":"foto/3cb342c7fbc9618855a0.webp","w":2048,"h":1365,"names":["Poziv","Call"],"alt":["Usred koraka","Midstep"]},"062":{"src":"foto/7d135a6af3c8d4ffa030.webp","w":2048,"h":1365,"names":["Stižem","Coming"],"alt":["Uz autobus","Running by a Bus"]},"129":{"src":"foto/d549f1692fff38492194.webp","w":2048,"h":1365,"names":["Opet","Again"],"alt":["Još jedan krug","One More Ride"],"thumb":"foto/0624760088815d5b03c3.webp"},"002":{"src":"foto/bb072ce43700dde6b3f1.webp","w":2048,"h":1365,"names":["Poverenje","Trust"],"alt":["U ružičastom","In Pink"]},"L54":{"src":"foto/e31de13179d09d6f55bb.webp","w":2048,"h":1365,"names":["Oslonac","Support"],"alt":["Na ramenu","On the Shoulder"],"thumb":"foto/f9c210e7a0c06ac3b548.webp"},"113":{"src":"foto/18554db5b8f8b5b8bee4.webp","w":2048,"h":1365,"names":["Potez","Move"],"alt":["Partija","Chess Players"]},"013":{"src":"foto/e74d8a4380a4986ddb79.webp","w":2048,"h":1365,"names":["Talas","Wave"],"alt":["Aplauz","Applause"],"thumb":"foto/3b8cb4a749489a3da4a7.webp"},"141":{"src":"foto/f1d23f54e4f809770636.webp","w":2048,"h":1365,"names":["Dosta","Enough"],"alt":["Lepet","Flurry"]},"L30":{"src":"foto/9a3b52be87b60388843f.webp","w":2048,"h":1365,"names":["Letovanje","Holiday"],"alt":["Gradska plaža","City Beach"],"thumb":"foto/a9dd0b0cd5a6812a3ff2.webp"},"144":{"src":"foto/ccee5950c6deea015ef1.webp","w":2048,"h":1365,"names":["Ivica","Edge"],"alt":["Ružičasti zid","Pink Wall"],"thumb":"foto/e0038b8a8e41cd7f1d07.webp"},"010":{"src":"foto/56d97e1b54f3552e106a.webp","w":2048,"h":1365,"names":["Iza","Beyond"],"alt":["Iza crvenog zida","Behind the red wall"]},"079":{"src":"foto/f2e7c9f42832af446b2d.webp","w":2048,"h":1365,"names":["Podne","Noon"],"alt":["Ispod suncobrana","Under the Parasols"]},"052":{"src":"foto/3971c2121e8ffb497e13.webp","w":2048,"h":1365,"names":["Više","Higher"],"alt":["Na ramenima","On Shoulders"],"thumb":"foto/9a46324851ddbb864f36.webp"},"145":{"src":"foto/e1fed03adc5895a7d618.webp","w":2048,"h":1365,"names":["Ponuda","Offer"],"alt":["Zalogaj","An Offering"]},"054":{"src":"foto/06763b0ead4e0e5959b7.webp","w":2048,"h":1365,"names":["Metež","Commotion"],"alt":["Jato","The Flock"]},"089":{"src":"foto/5a02a997d418ffb9ee79.webp","w":2048,"h":1365,"names":["Konac","Thread"],"alt":["Zmaj","Kite"],"thumb":"foto/ceb35bc01cbac613c10e.webp"},"022":{"src":"foto/e070fcb47ca53ea9aa75.webp","w":2048,"h":1365,"names":["Strpljenje","Patience"],"alt":["Struna","The Line"]},"L12":{"src":"foto/24f73651ebc0a5979838.webp","w":2048,"h":1365,"names":["Sam","Alone"],"alt":["Daleko od jedara","Far from the Sails"]},"036":{"src":"foto/f0b9eefdd1b541044fb9.webp","w":2048,"h":1365,"names":["Mera","Measure"],"alt":["Stubovi","Posts"]},"048":{"src":"foto/2ef091c64007f7e642c2.webp","w":2048,"h":1365,"names":["Zamalo","Almost"],"alt":["Tik iznad vode","Just Above the Water"]},"L24":{"src":"foto/b526f9b874f1ce1c0c6a.webp","w":2048,"h":1365,"names":["Oglas","Vacancy"],"alt":["Slobodno mesto","Vacancy"],"thumb":"foto/b8ca907cfe2e96eca65f.webp"},"039":{"src":"foto/a25071e3cd40e3e5f876.webp","w":2048,"h":1365,"names":["Udvoje","Duet"],"alt":["Dve stolice","Two Chairs"],"thumb":"foto/bc7351e26f1f5fdfefcf.webp"},"041":{"src":"foto/c7d9c5308adca614508b.webp","w":2048,"h":1365,"names":["Dogovor","Rendezvous"],"alt":["Sto pod drvećem","Table Under Trees"]},"L49":{"src":"foto/6e6e5420e4ae548dbb73.webp","w":1365,"h":2048,"names":["Red","Queue"],"alt":["Na vratima","In the Doorway"]},"L01":{"src":"foto/663a4df036f12fc4466d.webp","w":2048,"h":1365,"names":["Proba","Rehearsal"],"alt":["Publika","The Audience"]},"107":{"src":"foto/6d8cb2d05b800c7f1dec.webp","w":2048,"h":1365,"names":["Raspored","Arrangement"],"alt":["Crvene stolice","Red Chairs"],"thumb":"foto/6e8676bbf77c119af201.webp"},"L43":{"src":"foto/eac158b09841ea09f7a4.webp","w":2048,"h":1365,"names":["Predah","Respite"],"alt":["Iza kioska","Behind the Kiosk"]},"L38":{"src":"foto/56783e032d6048e11189.webp","w":2048,"h":1365,"names":["Sve","Everything"],"alt":["S pogledom","With a View"],"thumb":"foto/a1206c182530c1ba429f.webp"},"140":{"src":"foto/1ad63ecb52033ac5b4e2.webp","w":2048,"h":1365,"names":["Uvod","Prelude"],"alt":["Na balkonu","On the Balcony"]},"L53":{"src":"foto/07c520abb5f7e2c10207.webp","w":2048,"h":1365,"names":["Dežurstvo","Vigil"],"alt":["Rub svetla","At the Edge of Light"],"thumb":"foto/1bb6447b1424d83a33f8.webp"},"124":{"src":"foto/b95a764d1cc10c574fb9.webp","w":2048,"h":1365,"names":["Silazak","Descent"],"alt":["Posle posla","After Work"]},"095":{"src":"foto/feb09f268814548d8cd2.webp","w":2048,"h":1365,"names":["Otvoreno","Open"],"alt":["Noćni šalter","Night Window"]},"077":{"src":"foto/a9f574921352a2268644.webp","w":2048,"h":1365,"names":["Žar","Ember"],"alt":["Žuti izlog","Yellow Shopfront"],"thumb":"foto/51429b8d614c8bc16c61.webp"},"059":{"src":"foto/a0aea3ce1f45f099bc65.webp","w":2048,"h":1365,"names":["Zaklon","Shelter"],"alt":["Crveni kišobran","Red Umbrella"],"thumb":"foto/0c348be149d16df200d7.webp"},"L35":{"src":"foto/1807aa91e7518eae1bad.webp","w":2048,"h":1365,"names":["Priviđenje","Apparition"],"alt":["Ispod mosta","Under the Bridge"]},"L41":{"src":"foto/87f4c5e18eadb3059157.webp","w":2048,"h":1365,"names":["Budni","Awake"],"alt":["Još neko je budan","Someone’s Still Up"]},"L50":{"src":"foto/d6c958dc633b79d1865e.webp","w":2048,"h":1365,"names":["Muk","Hush"],"alt":["Pod lampom","Under the Lamp"],"thumb":"foto/2eae7e5ddf251e1e4412.webp"},"L45":{"src":"foto/bcd4b422c58a3e4b5d39.webp","w":2048,"h":1365,"names":["Dolazak","Arrival"],"alt":["U susret · I","Passing · I"]},"L46":{"src":"foto/af46136903eace6b067e.webp","w":2048,"h":1365,"names":["Odlazak","Departure"],"alt":["U susret · II","Passing · II"]},"L07":{"src":"foto/0e8961c8d1116df79b28.webp","w":2048,"h":1365,"names":["Prolazi","Passing"],"alt":["Dve sekunde · I","Two Seconds · I"],"thumb":"foto/5a578021e89c49dab253.webp"},"L08":{"src":"foto/79c664c3e478238fb3d4.webp","w":2048,"h":1365,"names":["Ostaje","Staying"],"alt":["Dve sekunde · II","Two Seconds · II"],"thumb":"foto/6de5224902840b2b2c1b.webp"},"078":{"src":"foto/6078466abc6a3f6c756f.webp","w":2048,"h":1365,"names":["Udah","Inhale"],"alt":["Na kapiji","At the Gate"]},"L40":{"src":"foto/c43c004da727e21ed975.webp","w":2048,"h":1365,"names":["Izdah","Exhale"],"alt":["Zamah","A Swing"]},"L04":{"src":"foto/f9868efe75eabb4288cf.webp","w":2048,"h":1365,"names":["Još","Still"],"alt":["Na prstima","Perched"],"thumb":"foto/3253d87fc3ed796f2ca4.webp"},"L05":{"src":"foto/4f937a9cdc2524a177e3.webp","w":2048,"h":1365,"names":["Već","Already"],"alt":["Šesnaest sekundi kasnije","Sixteen Seconds Later"],"thumb":"foto/c34f22aea354e4f88571.webp"},"L22":{"src":"foto/af4bf2f1cf86d1661da2.webp","w":2048,"h":1365,"names":["Popodne","Afternoon"],"alt":["Popodne u sobi","Afternoon Indoors"]},"L34":{"src":"foto/1e42c499e22420947f43.webp","w":2048,"h":1365,"names":["Obično","Ordinary"],"alt":["Posle ručka","After Lunch"],"thumb":"foto/55e901681dfd51da50f7.webp"},"L51":{"src":"foto/9bb67edef85b91759f9c.webp","w":2048,"h":1365,"names":["Blizu","Close"],"alt":["Kroz roletne","Through the Blinds"],"thumb":"foto/245c4a5375ec6c898b48.webp"},"071":{"src":"foto/dd0d31123333e0d08096.webp","w":2048,"h":1365,"names":["Sreća","Joy"],"alt":["Dve ruke","Two Hands"],"thumb":"foto/cca7dbad11510d5a275e.webp"},"084":{"src":"foto/febffb0c9a634af5d069.webp","w":2048,"h":1365,"names":["Rod","Kin"],"alt":["Ispod loze","Under the Vine"]},"074":{"src":"foto/5f784494d1e9aedbd4b1.webp","w":2048,"h":1365,"names":["Kući","Homeward"],"alt":["Dve senke","Two Shadows"],"thumb":"foto/ff77a0320c559a921620.webp"},"014":{"src":"foto/4ef142fc699cf89f64bb.webp","w":2048,"h":1365,"names":["Trag","Trace"],"alt":["Prazna fotelja","Empty Armchair"]}},"milosh.j89@gmail.com","2024 — 2026"];
 const $=q=>document.querySelector(q),main=$('main'),dialog=$('dialog');
 let en=location.hash.startsWith('#en/'),feature=0,chapter=-1,titles=true,units=[],current=0;
-const t=(a,b)=>en?b:a, pick=a=>a[+en], num=i=>String(i+1).padStart(2,'0');
-const paths={left:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',up:'M12 20V4m-7 7 7-7 7 7',go:'M5 19 19 5M5 5h14v14',x:'M5 5l14 14M5 19 19 5'};
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const t=(a,b)=>en?b:a, pick=a=>esc(a[+en]||a[0]), num=i=>String(i+1).padStart(2,'0');
+const paths={expand:'M9 4H4v5M15 4h5v5M20 15v5h-5M9 20H4v-5',shrink:'M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4',back:'M15.5 4.5 8 12l7.5 7.5',forward:'M8.5 4.5 16 12l-7.5 7.5',left:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',up:'M12 20V4m-7 7 7-7 7 7',go:'M5 19 19 5M5 5h14v14',x:'M5 5l14 14M5 19 19 5'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
 const arrows=()=>'<button class="prev" aria-label="'+t('Prethodno','Previous')+'">'+icon('left')+'</button><button class="next" aria-label="'+t('Sledeće','Next')+'">'+icon('right')+'</button>';
 const url=part=>'#'+(en?'en/':'')+part;
@@ -143,9 +160,9 @@ const photo=(k,pos='',lazy=false,decor=false)=>{const p=photos[k];return '<img '
 const focal={'065':'66% 38%','047':'57% 55%','L44':'31% 50%','146':'72% 50%','006':'42% 68%','129':'33% 55%','L54':'43% 50%','013':'54% 45%','L30':'52% 50%','144':'36% 70%','052':'26% 50%','089':'63% 57%','L38':'60% 70%','L24':'31% 59%','059':'61% 52%','L53':'52% 52%','077':'42% 47%','074':'34% 58%','071':'56% 50%','L04':'48% 45%','L05':'66% 50%'};
 function headers(){
  const title=chapter<0?t('Fotografije','Photographs'):pick(series[chapter].names);
- document.title='Odsjaj · '+title;
+ document.title='Odsjaj · '+(chapter<0?title:series[chapter].names[+en]);
  document.documentElement.lang=t('sr-Latn','en');
- $('meta[name=description]').content=t('Odsjaj · Sedam fotografskih serija, 2024–2026.','Odsjaj · Seven photographic series, 2024–2026.');
+ $('meta[name=description]').content=t('Odsjaj · Fotografske serije.','Odsjaj · Photographic series.');
  $('header').innerHTML='<a href="'+url('vrh')+'" class="brand"><span class="mark"></span>odsjaj</a><nav><a href="'+url('serije')+'">'+t('Serije','Series')+'</a><a href="'+url('kontakt')+'">'+t('Kontakt','Contact')+'</a><div class="languages"><button lang="sr-Latn" id="sr" aria-label="Srpski" aria-pressed="'+(!en)+'">SR</button><span>/</span><button lang="en" id="en" aria-label="English" aria-pressed="'+en+'">EN</button></div></nav>';
  $('footer').innerHTML='<div class="wrap"><div class="contact row"><h2>'+t('Kontakt','Contact')+'</h2><a class="inline" href="mailto:'+email+'">'+email+icon('go')+'</a></div><div class="credit meta"><span>© '+new Date().getFullYear()+' Odsjaj</span><a href="'+url(chapter<0?'vrh':series[chapter].slug)+'" class="inline">'+t('Na vrh','Back to top')+icon('up')+'</a></div></div>';
  $('#sr').onclick=()=>change(false);$('#en').onclick=()=>change(true);
@@ -158,9 +175,9 @@ function showFeature(n){
  feature=(n+series.length)%series.length;
  const s=series[feature],hero=$('.hero'),name=pick(s.names);
  const position=['60% 36%','50% 72%','50% 75%','50% 67%','50% 55%','50% 55%','50% 64%'];
- hero.style.setProperty('--pos',position[feature]);
+ hero.style.setProperty('--pos',s.pos||'50% 50%');
  hero.style.setProperty('--mobile',focal[s.hero]||'50% 50%');
- hero.innerHTML='<a href="'+link(feature)+'" tabindex="-1" aria-hidden="true">'+photo(s.hero)+'</a><div class="heroEnd row"><div aria-live="polite"><span class="small inline">'+t('Serija','Series')+' <span class="dash"></span> '+num(feature)+'</span><h1>'+name+'</h1><a class="link" href="'+link(feature)+'">'+t('Pogledaj seriju','View series')+icon('go')+'</a></div><div class="inline controls"><span class="index inline">'+num(feature)+'<span class="track"><i style="width:'+((feature+1)*100/7)+'%"></i></span>07</span>'+arrows()+'</div></div>';
+ hero.innerHTML='<a href="'+link(feature)+'" tabindex="-1" aria-hidden="true">'+photo(s.hero)+'</a><div class="heroEnd row"><div aria-live="polite"><span class="small inline">'+t('Serija','Series')+' <span class="dash"></span> '+num(feature)+'</span><h1>'+name+'</h1><a class="link" href="'+link(feature)+'">'+t('Pogledaj seriju','View series')+icon('go')+'</a></div><div class="inline controls"><span class="index inline">'+num(feature)+'<span class="track"><i style="width:'+((feature+1)*100/series.length)+'%"></i></span>'+num(series.length-1)+'</span>'+arrows()+'</div></div>';
  controls(hero,d=>showFeature(feature+d));
 }
 function controls(scope,act){
@@ -169,34 +186,115 @@ function controls(scope,act){
  }
  let start=null;
  scope.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
+ scope.ontouchcancel=()=>{start=null};
  scope.ontouchend=e=>{if(!start)return;let end=e.changedTouches[0],dx=end.clientX-start.clientX;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(end.clientY-start.clientY)*1.35)act(dx<0?1:-1);start=null};
 }
 function home(){
- const cards=series.map((s,i)=>'<a class="tile" href="'+link(i)+'"><div class="strip">'+s.cover.map(k=>'<span>'+photo(k,focal[k],true,true)+'</span>').join('')+'</div><div class="row"><div class="inline"><span class="meta">'+num(i)+'</span><h3>'+pick(s.names)+'</h3></div>'+icon('go')+'</div></a>').join('');
- main.innerHTML='<section class="hero" aria-label="'+t('Izdvojeno','Featured')+'"></section><section class="wrap" id="serije"><div class="sectionHead row"><h2>'+t('Serije','Series')+'<sup>07</sup></h2><span class="meta">2024 — 2026</span></div><div class="list">'+cards+'</div></section>';
+ const cards=series.map((s,i)=>'<a class="tile" href="'+link(i)+'"><div class="strip" style="--cells:'+s.cover.length+'">'+s.cover.map(k=>'<span>'+photo(k,focal[k],true,true)+'</span>').join('')+'</div><div class="row"><div class="inline"><span class="meta">'+num(i)+'</span><h3>'+pick(s.names)+'</h3></div>'+icon('go')+'</div></a>').join('');
+ main.innerHTML='<section class="hero" aria-label="'+t('Izdvojeno','Featured')+'"></section><section class="wrap" id="serije"><div class="sectionHead row"><h2>'+t('Serije','Series')+'<sup>'+num(series.length-1)+'</sup></h2><span class="meta">'+esc(years)+'</span></div><div class="list">'+cards+'</div></section>';
  showFeature(feature);
 }
 function gallery(i){
  const s=series[i],name=pick(s.names),last=i===series.length-1;
- units=s.pairs?s.spreads:s.spreads.flat().map(k=>[k]);
- const count=s.pairs?t('4 diptiha','4 diptychs'):units.length+t(new Intl.PluralRules('sr').select(units.length)==='few'?' fotografije':' fotografija',' photographs');
- const spreads=s.spreads.map(keys=>'<div class="spread'+(keys.length===2?' double':'')+(s.pairs?' pair':'')+'">'+keys.map(k=>'<figure><button class="frame" data-unit="'+units.findIndex(u=>u.includes(k))+'" aria-label="'+t('Uvećaj','Enlarge')+' · '+pick(photos[k].names)+'">'+photo(k,'',true)+'</button><figcaption>'+pick(photos[k].names)+'</figcaption></figure>').join('')+'</div>').join('');
- main.innerHTML='<div class="wrap"><a class="back inline small" href="'+url('serije')+'">'+icon('left')+t('Sve serije','All series')+'</a><div class="chapter row"><div><div class="meta">'+num(i)+' / 07　　 '+count+'</div><h1>'+name+'</h1></div><div class="inline tools"><button class="toggle inline small" aria-pressed="'+titles+'">'+t('Naslovi','Titles')+'</button><button id="read" class="link">'+t('Listaj','Slideshow')+icon('go')+'</button></div></div>'+spreads+'<a class="forward" href="'+(last?url('serije'):link(i+1))+'"><span class="meta">'+(last?t('Povratak','Back to'):t('Sledeća serija','Next series'))+'</span><h2 class="inline">'+(last?t('Sve serije','All series'):pick(series[i+1].names))+icon('go')+'</h2></a></div>';
+ units=s.rows.flatMap(r=>r.join?[r.ids]:r.ids.map(k=>[k]));
+ const same=n=>s.rows.every(r=>r.join&&r.ids.length===n);
+ const group=same(2)?2:same(3)?3:1, total=group===1?s.rows.flatMap(r=>r.ids).length:units.length;
+ const forms=[[],['fotografija','fotografije','fotografija'],['diptih','diptiha','diptiha'],['triptih','triptiha','triptiha']][group];
+ const count=total+' '+t(forms[({one:0,few:1})[new Intl.PluralRules('sr').select(total)]??2],['','photograph','diptych','triptych'][group]+(total===1?'':'s'));
+ const spreads=s.rows.map(({ids:keys,join})=>'<div class="spread'+(keys.length===3?' triple':keys.length===2?' double':'')+(join?' pair':'')+'">'+keys.map(k=>'<figure><button class="frame" data-unit="'+units.findIndex(u=>u.includes(k))+'" aria-label="'+t('Uvećaj','Enlarge')+' · '+pick(photos[k].names)+'">'+photo(k,'',true)+'</button><figcaption>'+pick(photos[k].names)+'</figcaption></figure>').join('')+'</div>').join('');
+ main.innerHTML='<div class="wrap"><a class="back inline small" href="'+url('serije')+'">'+icon('left')+t('Sve serije','All series')+'</a><div class="chapter row"><div><div class="meta">'+num(i)+' / '+num(series.length-1)+'　　 '+count+'</div><h1>'+name+'</h1></div><div class="inline tools"><button class="toggle inline small" aria-pressed="'+titles+'">'+t('Naslovi','Titles')+'</button><button id="read" class="link">'+t('Listaj','Slideshow')+icon('go')+'</button></div></div>'+spreads+'<a class="forward" href="'+(last?url('serije'):link(i+1))+'"><span class="meta">'+(last?t('Povratak','Back to'):t('Sledeća serija','Next series'))+'</span><h2 class="inline">'+(last?t('Sve serije','All series'):pick(series[i+1].names))+icon('go')+'</h2></a></div>';
  $('.toggle').onclick=e=>{titles=!titles;e.currentTarget.setAttribute('aria-pressed',titles);document.body.classList.toggle('silent',!titles)};
  $('#read').onclick=()=>view(0);
  main.querySelectorAll('.frame').forEach(b=>b.onclick=()=>view(+b.dataset.unit));
- dialog.setAttribute('aria-label',name);
- dialog.innerHTML='<div class="viewer"><div class="row"><span class="title">'+name+'</span><div class="inline"><span class="meta" id="n"></span><button class="close" aria-label="'+t('Zatvori','Close')+'">'+icon('x')+'</button></div></div><div id="stage"></div><div class="row"><button class="prev" aria-label="'+t('Prethodno','Previous')+'">'+icon('left')+'</button><span class="caption" aria-live="polite"></span><button class="next" aria-label="'+t('Sledeće','Next')+'">'+icon('right')+'</button></div></div>';
- $('.close').onclick=()=>dialog.close();
+ dialog.setAttribute('aria-label',s.names[+en]||s.names[0]);
+ dialog.innerHTML='<div class="viewer"><div id="stage" tabindex="-1" autofocus aria-live="polite" aria-atomic="true"></div><button class="close" aria-label="'+t('Zatvori','Close')+'">'+icon('x')+'</button><button class="fullscreen" aria-keyshortcuts="f" hidden></button><button class="prev" aria-label="'+t('Prethodno','Previous')+'">'+icon('back')+'</button><button class="next" aria-label="'+t('Sledeće','Next')+'">'+icon('forward')+'</button></div>';
+ const viewer=dialog.querySelector('.viewer');
+ const stage=viewer.querySelector('#stage');
+ for(const b of viewer.querySelectorAll('.prev,.next')) b.hidden=units.length<2;
+ viewer.querySelector('.close').onclick=()=>dialog.close();
  controls(dialog,d=>view(current+d));
+ let timer;
+ function hide(){
+  clearTimeout(timer);
+  viewer.classList.remove('awake');
+ }
+ function reveal(){
+  clearTimeout(timer);
+  viewer.classList.add('awake');
+  timer=setTimeout(hide,1800);
+ }
+ const full=viewer.querySelector('.fullscreen');
+ const enterFull=viewer.requestFullscreen||viewer.webkitRequestFullscreen;
+ const leaveFull=document.exitFullscreen||document.webkitExitFullscreen;
+ const isFull=()=> (document.fullscreenElement||document.webkitFullscreenElement)===viewer;
+ const supported=!!(enterFull&&leaveFull&&(document.fullscreenEnabled??document.webkitFullscreenEnabled));
+ function syncFull(){
+  const active=isFull();
+  viewer.classList.toggle('full',active);
+  full.hidden=!supported;
+  full.innerHTML=icon(active?'shrink':'expand');
+  const label=active?t('Izađi iz celog ekrana','Exit fullscreen'):t('Ceo ekran','Fullscreen');
+  full.setAttribute('aria-label',label);
+  full.title=label+' (F)';
+ }
+ async function toggleFull(){
+  if(!supported||!dialog.open||full.disabled)return;
+  full.disabled=true;
+  try{
+   if(isFull())await leaveFull.call(document);
+   else await enterFull.call(viewer);
+   hide();
+  }catch{
+   full.hidden=true;
+  }finally{full.disabled=false}
+ }
+ full.onclick=toggleFull;
+ document.onfullscreenchange=syncFull;
+ document.onwebkitfullscreenchange=syncFull;
+ syncFull();
+ dialog.onkeydown=e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key.toLowerCase()==='f'&&supported){
+   e.preventDefault();
+   if(!e.repeat)toggleFull();
+  }else if(e.key==='Escape'&&isFull()){
+   e.preventDefault();
+   if(!e.repeat)toggleFull();
+  }
+ };
+ dialog.oncancel=e=>{
+  if(isFull()){e.preventDefault();toggleFull()}
+ };
+ dialog.onclose=()=>{
+  hide();
+  if(isFull())Promise.resolve(leaveFull.call(document)).catch(()=>{});
+ };
+ viewer.onpointermove=e=>{if(e.pointerType!=='touch')reveal()};
+ viewer.onpointerleave=e=>{if(e.pointerType==='mouse')hide()};
+ viewer.onpointerdown=e=>{if(e.target.closest('button'))reveal()};
+ viewer.onmousedown=e=>{if(e.target.closest('button'))e.preventDefault()};
+ let tap;
+ stage.onpointerdown=e=>{
+  tap=e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+ };
+ stage.onpointercancel=()=>{tap=null};
+ stage.onpointerup=e=>{
+  if(tap&&tap.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10){
+   if(viewer.classList.contains('awake'))hide();else reveal();
+  }
+  tap=null;
+ };
 }
 function view(n){
  current=(n+units.length)%units.length;
  const ks=units[current];
- $('#n').textContent=num(current)+' / '+num(units.length-1);
- $('#stage').innerHTML=ks.map(k=>photo(k)).join('');
- $('.caption').textContent=ks.map(k=>pick(photos[k].names)).join('　/　');
- if(!dialog.open)dialog.showModal();
+ const stage=$('#stage');
+ stage.innerHTML=ks.map(k=>photo(k)).join('');
+ stage.setAttribute('aria-label',num(current)+' / '+num(units.length-1));
+ if(!dialog.open){
+  dialog.querySelector('.viewer').classList.remove('awake');
+  dialog.showModal();
+ }
 }
 function render(move=true){
  if(dialog.open)dialog.close();
