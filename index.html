@@ -36,6 +36,7 @@ nav a:hover,.link:hover{color:var(--sage)}
 .hero>a,.hero:after{position:absolute;inset:0;z-index:-2}
 .hero:after{content:'';z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0708069c,transparent 30%,transparent 52%,#070806a8),linear-gradient(50deg,#0506049c,transparent 60%)}
 .hero img{object-position:var(--pos)}
+@media(max-width:760px){.hero,.hero a,.hero img{user-select:none;-webkit-user-drag:none}}
 .heroEnd{width:100%;align-items:flex-end;gap:20px}
 h1,h2,h3{font:400 1em/1 var(--serif);letter-spacing:-.05em}
 h1{font-size:clamp(64px,7.6vw,165px)}
@@ -94,7 +95,11 @@ dialog::backdrop{background:#0a0b09}
 body:has(dialog[open]){overflow:hidden}
 /* The artwork keeps the same position whether controls are shown or hidden. */
 .viewer{position:relative;width:100%;height:100%;isolation:isolate;cursor:none}
-#stage{display:flex;align-items:center;justify-content:center;gap:2vw;touch-action:pan-y pinch-zoom;outline:none;width:100%;height:100%;padding:clamp(8px,2.5vmin,34px) clamp(8px,3vw,64px)}
+.swipe{position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
+.rail{position:relative}
+.rail>.incoming{position:absolute;top:0;width:100%;pointer-events:none}
+#stage,#stage .rail{width:100%;height:100%;outline:none}
+.slide{display:flex;align-items:center;justify-content:center;gap:2vw;width:100%;height:100%;padding:clamp(8px,2.5vmin,34px) clamp(8px,3vw,64px)}
 #stage img{flex:1 1 0;min-width:0;min-height:0;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .viewer button{position:absolute;display:grid;place-items:center;width:clamp(48px,4.4vw,76px);height:clamp(78px,14vh,160px);top:50%;transform:translateY(-50%);border:0;background:none;color:white;opacity:0;pointer-events:none;transition:opacity .22s ease;outline-offset:-5px}
 .viewer svg{width:24px;height:24px;stroke-width:1.25;filter:drop-shadow(0 1px 3px #000b)}
@@ -104,13 +109,13 @@ body:has(dialog[open]){overflow:hidden}
 .viewer .fullscreen{right:calc(env(safe-area-inset-right,0px) + clamp(48px,4.4vw,76px))}
 .viewer:fullscreen{background:#0a0b09}
 .viewer:-webkit-full-screen{background:#0a0b09}
-.viewer.full #stage{padding:0}
+.viewer.full .slide{padding:0}
 .viewer .fullscreen svg,.viewer .close svg{width:20px;height:20px}
 .viewer.awake{cursor:default}
 .viewer.awake button{opacity:.55;pointer-events:auto;transition-duration:.14s}
 .viewer.awake button:hover,.viewer button:focus-visible{opacity:1;pointer-events:auto}
 .viewer button[hidden]{display:none}
-@media(max-width:760px){#stage{padding:8px}.viewer svg{width:21px;height:21px}}
+@media(max-width:760px){.slide{padding:8px}.viewer svg{width:21px;height:21px}}
 @media(max-width:760px){
  .bar{height:70px}nav{gap:16px;font-size:10px;letter-spacing:.09em}.languages{gap:6px}
  .hero{height:77svh;min-height:510px;padding-bottom:26px}
@@ -127,7 +132,7 @@ body:has(dialog[open]){overflow:hidden}
  .chapter{padding-top:20px}
  .chapter h1{font-size:clamp(40px,10vw,75px)}
 }
-@media(orientation:portrait){#stage{flex-direction:column}}
+@media(orientation:portrait){.slide{flex-direction:column}}
 @media(max-height:530px) and (orientation:landscape){.hero{min-height:380px}.hero h1{margin:10px 0;font-size:52px}.heroEnd{flex-direction:row;align-items:end}.controls{width:auto}.index{display:none}}
 @media(max-width:369px){.brand{font-size:27px}nav{gap:10px}.languages{gap:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -172,26 +177,123 @@ function change(v){
  const y=scrollY;en=v;history.replaceState(null,'',url(location.hash.slice(1).replace(/^en\//,'')||'vrh'));render(false);scrollTo(0,y);
 }
 function showFeature(n){
+ const box=$('.featured');
+ box.resetSwipe();
  feature=(n+series.length)%series.length;
- const s=series[feature],hero=$('.hero'),name=pick(s.names);
- const position=['60% 36%','50% 72%','50% 75%','50% 67%','50% 55%','50% 55%','50% 64%'];
+ paintHero(box.querySelector('.hero'),feature);
+ controls(box,d=>showFeature(feature+d));
+}
+function paintHero(hero,feature){
+ const s=series[feature],name=pick(s.names);
  hero.style.setProperty('--pos',s.pos||'50% 50%');
  hero.style.setProperty('--mobile',focal[s.hero]||'50% 50%');
  hero.innerHTML='<a href="'+link(feature)+'" tabindex="-1" aria-hidden="true">'+photo(s.hero)+'</a><div class="heroEnd row"><div aria-live="polite"><span class="small inline">'+t('Serija','Series')+' <span class="dash"></span> '+num(feature)+'</span><h1>'+name+'</h1><a class="link" href="'+link(feature)+'">'+t('Pogledaj seriju','View series')+icon('go')+'</a></div><div class="inline controls"><span class="index inline">'+num(feature)+'<span class="track"><i style="width:'+((feature+1)*100/series.length)+'%"></i></span>'+num(series.length-1)+'</span>'+arrows()+'</div></div>';
- controls(hero,d=>showFeature(feature+d));
 }
 function controls(scope,act){
  for(let [cls,d] of [['.prev',-1],['.next',1]]){
   scope.querySelector(cls).onclick=e=>{let keyboard=e.detail===0;act(d);if(keyboard)scope.querySelector(cls).focus({preventScroll:true})};
  }
- let start=null;
- scope.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
- scope.ontouchcancel=()=>{start=null};
- scope.ontouchend=e=>{if(!start)return;let end=e.changedTouches[0],dx=end.clientX-start.clientX;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(end.clientY-start.clientY)*1.35)act(dx<0?1:-1);start=null};
+}
+// Only the current frame and its incoming neighbor share the moving rail.
+function swipe(box,count,paint,advance,tap,onDrag){
+ const rail=box.querySelector('.rail');
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ let press,neighbor,side,animation,blockClick=false;
+ function reset(){
+  press=null;
+  if(animation){animation.onfinish=null;animation.cancel()}
+  animation=null;
+  neighbor?.remove();
+  neighbor=null;
+  side=0;
+  rail.style.transform='';
+ }
+ box.resetSwipe=reset;
+ function offset(dx){return 'translate3d('+dx+'px,0,0)'}
+ function drag(dx){
+  if(reduced.matches)return;
+  const direction=dx<0?1:-1;
+  if(side!==direction){
+   neighbor?.remove();
+   side=direction;
+   neighbor=document.createElement('div');
+   neighbor.className=rail.firstElementChild.className+' incoming';
+   neighbor.setAttribute('aria-hidden','true');
+   neighbor.inert=true;
+   neighbor.style.left=side*100+'%';
+   paint(neighbor,side);
+   rail.append(neighbor);
+  }
+  rail.style.transform=offset(dx);
+ }
+ box.onpointerdown=e=>{
+  if(!e.isPrimary){reset();return}
+  blockClick=false;
+  if(e.button!==0||window.visualViewport?.scale>1)return;
+  if(animation)animation.onfinish();
+  const enabled=count>1&&(e.pointerType!=='mouse'||box.closest('.viewer.full')||matchMedia('(max-width:760px)').matches);
+  press={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,last:e.clientX,speed:0,width:box.clientWidth,enabled};
+  if(enabled&&tap)box.setPointerCapture(e.pointerId);
+ };
+ box.onpointermove=e=>{
+  if(!press||press.id!==e.pointerId||!press.enabled)return;
+  if(!e.buttons&&e.pointerType==='mouse'){reset();return}
+  const dx=e.clientX-press.x,dy=e.clientY-press.y;
+  if(!press.moving){
+   if(Math.hypot(dx,dy)<8)return;
+   if(Math.abs(dx)<Math.abs(dy)*1.2){press=null;return}
+   if(!tap&&e.buttons)box.setPointerCapture(e.pointerId);
+   press.moving=true;
+   blockClick=true;
+   onDrag?.();
+  }
+  if(e.timeStamp>press.t)press.speed=(e.clientX-press.last)/(e.timeStamp-press.t);
+  press.t=e.timeStamp;
+  press.last=e.clientX;
+  press.dx=Math.max(-press.width,Math.min(press.width,dx));
+  drag(press.dx);
+ };
+ box.onpointerup=e=>{
+  if(!press||press.id!==e.pointerId)return;
+  const p=press;
+  press=null;
+  if(!p.moving){
+   if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<10)tap?.();
+   return;
+  }
+  const distance=Math.abs(p.dx);
+  const flick=distance>28&&e.timeStamp-p.t<90&&p.speed*Math.sign(p.dx)>.5;
+  const step=distance>Math.min(100,p.width*.22)||flick?-Math.sign(p.dx):0;
+  settle(step,p.dx,p.width);
+ };
+ box.slideBy=step=>{
+  if(count<2)return;
+  if(animation)animation.onfinish();
+  if(press)reset();
+  if(reduced.matches||!box.closest('.viewer.full')){advance(step);return}
+  drag(-step);
+  settle(step,0,box.clientWidth);
+ };
+ function settle(step,dx,width){
+  const finish=()=>{reset();if(step)advance(step)};
+  if(reduced.matches||width!==box.clientWidth||!width){finish();return}
+  const end=-step*width;
+  animation=rail.animate([{transform:offset(dx)},{transform:offset(end)}],{
+   duration:145+125*Math.abs(end-dx)/width,easing:'cubic-bezier(.22,.7,.24,1)',fill:'forwards'
+  });
+  animation.onfinish=finish;
+ }
+ box.onpointercancel=reset;
+ box.onlostpointercapture=e=>{if(e.target===box&&press?.id===e.pointerId)reset()};
+ box.addEventListener('click',e=>{
+  if(blockClick&&e.detail){e.preventDefault();e.stopPropagation()}
+ },true);
 }
 function home(){
  const cards=series.map((s,i)=>'<a class="tile" href="'+link(i)+'"><div class="strip" style="--cells:'+s.cover.length+'">'+s.cover.map(k=>'<span>'+photo(k,focal[k],true,true)+'</span>').join('')+'</div><div class="row"><div class="inline"><span class="meta">'+num(i)+'</span><h3>'+pick(s.names)+'</h3></div>'+icon('go')+'</div></a>').join('');
- main.innerHTML='<section class="hero" aria-label="'+t('Izdvojeno','Featured')+'"></section><section class="wrap" id="serije"><div class="sectionHead row"><h2>'+t('Serije','Series')+'<sup>'+num(series.length-1)+'</sup></h2><span class="meta">'+esc(years)+'</span></div><div class="list">'+cards+'</div></section>';
+ main.innerHTML='<section class="swipe featured" aria-label="'+t('Izdvojeno','Featured')+'"><div class="rail"><div class="hero"></div></div></section><section class="wrap" id="serije"><div class="sectionHead row"><h2>'+t('Serije','Series')+'<sup>'+num(series.length-1)+'</sup></h2><span class="meta">'+esc(years)+'</span></div><div class="list">'+cards+'</div></section>';
+ const box=$('.featured');
+ swipe(box,series.length,(el,d)=>paintHero(el,(feature+d+series.length)%series.length),d=>showFeature(feature+d));
  showFeature(feature);
 }
 function gallery(i){
@@ -207,12 +309,12 @@ function gallery(i){
  $('#read').onclick=()=>view(0);
  main.querySelectorAll('.frame').forEach(b=>b.onclick=()=>view(+b.dataset.unit));
  dialog.setAttribute('aria-label',s.names[+en]||s.names[0]);
- dialog.innerHTML='<div class="viewer"><div id="stage" tabindex="-1" autofocus aria-live="polite" aria-atomic="true"></div><button class="close" aria-label="'+t('Zatvori','Close')+'">'+icon('x')+'</button><button class="fullscreen" aria-keyshortcuts="f" hidden></button><button class="prev" aria-label="'+t('Prethodno','Previous')+'">'+icon('back')+'</button><button class="next" aria-label="'+t('Sledeće','Next')+'">'+icon('forward')+'</button></div>';
+ dialog.innerHTML='<div class="viewer"><div id="stage" class="swipe" tabindex="-1" autofocus aria-live="polite" aria-atomic="true"><div class="rail"><div class="slide"></div></div></div><button class="close" aria-label="'+t('Zatvori','Close')+'">'+icon('x')+'</button><button class="fullscreen" aria-keyshortcuts="f" hidden></button><button class="prev" aria-label="'+t('Prethodno','Previous')+'">'+icon('back')+'</button><button class="next" aria-label="'+t('Sledeće','Next')+'">'+icon('forward')+'</button></div>';
  const viewer=dialog.querySelector('.viewer');
  const stage=viewer.querySelector('#stage');
  for(const b of viewer.querySelectorAll('.prev,.next')) b.hidden=units.length<2;
  viewer.querySelector('.close').onclick=()=>dialog.close();
- controls(dialog,d=>view(current+d));
+ controls(dialog,d=>stage.slideBy(d));
  let timer;
  function hide(){
   clearTimeout(timer);
@@ -230,7 +332,9 @@ function gallery(i){
  const supported=!!(enterFull&&leaveFull&&(document.fullscreenEnabled??document.webkitFullscreenEnabled));
  function syncFull(){
   const active=isFull();
+  if(active!==viewer.classList.contains('full'))stage.resetSwipe();
   viewer.classList.toggle('full',active);
+  if(active)preloadNeighbors();
   full.hidden=!supported;
   full.innerHTML=icon(active?'shrink':'expand');
   const label=active?t('Izađi iz celog ekrana','Exit fullscreen'):t('Ceo ekran','Fullscreen');
@@ -266,30 +370,35 @@ function gallery(i){
   if(isFull()){e.preventDefault();toggleFull()}
  };
  dialog.onclose=()=>{
+  stage.resetSwipe();
   hide();
   if(isFull())Promise.resolve(leaveFull.call(document)).catch(()=>{});
  };
- viewer.onpointermove=e=>{if(e.pointerType!=='touch')reveal()};
+ viewer.onpointermove=e=>{if(e.pointerType!=='touch'&&!e.buttons)reveal()};
  viewer.onpointerleave=e=>{if(e.pointerType==='mouse')hide()};
  viewer.onpointerdown=e=>{if(e.target.closest('button'))reveal()};
+ stage.ondragstart=e=>e.preventDefault();
  viewer.onmousedown=e=>{if(e.target.closest('button'))e.preventDefault()};
- let tap;
- stage.onpointerdown=e=>{
-  tap=e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
- };
- stage.onpointercancel=()=>{tap=null};
- stage.onpointerup=e=>{
-  if(tap&&tap.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10){
-   if(viewer.classList.contains('awake'))hide();else reveal();
-  }
-  tap=null;
- };
+ swipe(stage,units.length,(el,d)=>paintSlide(el,current+d),d=>view(current+d),()=>{
+  if(viewer.classList.contains('awake'))hide();else reveal();
+ },hide);
+}
+function unitAt(n){return units[(n+units.length)%units.length]}
+function paintSlide(el,n){el.innerHTML=unitAt(n).map(k=>photo(k)).join('')}
+function preloadNeighbors(){
+ if(units.length<2)return;
+ for(const k of new Set([...unitAt(current-1),...unitAt(current+1)])){
+  const img=new Image();
+  img.fetchPriority='low';
+  img.src=photos[k].src;
+ }
 }
 function view(n){
  current=(n+units.length)%units.length;
- const ks=units[current];
  const stage=$('#stage');
- stage.innerHTML=ks.map(k=>photo(k)).join('');
+ stage.resetSwipe();
+ paintSlide(stage.querySelector('.slide'),current);
+ if(stage.closest('.viewer.full')||matchMedia('(any-pointer:coarse), (max-width:760px)').matches)preloadNeighbors();
  stage.setAttribute('aria-label',num(current)+' / '+num(units.length-1));
  if(!dialog.open){
   dialog.querySelector('.viewer').classList.remove('awake');
@@ -319,7 +428,7 @@ document.addEventListener('keydown',e=>{
  if(e.metaKey||e.altKey||e.ctrlKey)return;
  const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
  if(!d)return;
- if(dialog.open){e.preventDefault();view(current+d)}
+ if(dialog.open){e.preventDefault();$('#stage').slideBy(d)}
  else if(chapter<0&&$('.hero').getBoundingClientRect().bottom>0){e.preventDefault();showFeature(feature+d)}
 });
 history.scrollRestoration='manual';
