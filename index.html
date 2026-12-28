@@ -71,7 +71,10 @@ sup{font:12px 'Segoe UI',sans-serif;letter-spacing:.06em;vertical-align:top;disp
 .tile .meta{color:var(--sage)}
 footer{border-top:1px solid var(--rule)}
 .contact{padding:clamp(42px,5vw,115px) 0;gap:20px;flex-wrap:wrap}
-.contact .inline{font:italic clamp(21px,2vw,44px) var(--serif);letter-spacing:-.02em}
+.contactLinks{display:flex;align-items:flex-start;gap:clamp(32px,4vw,88px)}
+.contact .inline{font:italic clamp(21px,2vw,44px) var(--serif);letter-spacing:-.02em;min-height:44px;overflow-wrap:anywhere}
+.contact .inline:hover,.contact .inline:focus-visible{color:var(--sage)}
+.contact .instagramMark{width:.88em;height:.88em}
 .credit{padding:25px 0 32px;border-top:1px solid var(--rule);font-size:10px;gap:12px}
 .credit a{color:var(--paper)}
 .back{padding:28px 0;color:var(--sage);width:max-content}
@@ -127,7 +130,7 @@ body:has(dialog[open]){overflow:hidden}
  .list{grid-template-columns:1fr;padding-bottom:60px}
  .strip,.tile:last-child:nth-child(odd) .strip{height:40vw}
  .tile .row{padding-top:12px}.tile .inline{gap:11px}
- .contact{display:grid}.credit{letter-spacing:.06em}
+ .contact{display:grid;grid-template-columns:minmax(0,1fr)}.contactLinks{flex-direction:column;gap:4px}.credit{letter-spacing:.06em}
  .spread.double{grid-template-columns:1fr;gap:44px}.spread.double.pair{gap:16px}
  .spread{margin-bottom:48px}
  .chapter{padding-top:20px}
@@ -170,7 +173,8 @@ function headers(){
  document.documentElement.lang=t('sr-Latn','en');
  $('meta[name=description]').content=t('Odsjaj · Fotografske serije.','Odsjaj · Photographic series.');
  $('header').innerHTML='<a href="'+url('vrh')+'" class="brand"><span class="mark"></span>odsjaj</a><nav><a href="'+url('serije')+'">'+t('Serije','Series')+'</a><a href="'+url('kontakt')+'">'+t('Kontakt','Contact')+'</a><div class="languages"><button lang="sr-Latn" id="sr" aria-label="Srpski" aria-pressed="'+(!en)+'">SR</button><span>/</span><button lang="en" id="en" aria-label="English" aria-pressed="'+en+'">EN</button></div></nav>';
- $('footer').innerHTML='<div class="wrap"><div class="contact row"><h2>'+t('Kontakt','Contact')+'</h2><a class="inline" href="mailto:'+email+'">'+email+icon('go')+'</a></div><div class="credit meta"><span>© '+new Date().getFullYear()+' Odsjaj</span><a href="'+url(chapter<0?'vrh':series[chapter].slug)+'" class="inline">'+t('Na vrh','Back to top')+icon('up')+'</a></div></div>';
+ const instagram='<a class="inline" href="https://www.instagram.com/od.sjaj/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @od.sjaj"><svg class="instagramMark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="18" cy="6" r="1.2" fill="currentColor" stroke="none"/></svg>@od.sjaj'+icon('go')+'</a>';
+ $('footer').innerHTML='<div class="wrap"><div class="contact row"><h2>'+t('Kontakt','Contact')+'</h2><div class="contactLinks"><a class="inline" href="mailto:'+esc(email)+'">'+esc(email)+icon('go')+'</a>'+instagram+'</div></div><div class="credit meta"><span>© '+new Date().getFullYear()+' Odsjaj</span><a href="'+url(chapter<0?'vrh':series[chapter].slug)+'" class="inline">'+t('Na vrh','Back to top')+icon('up')+'</a></div></div>';
  $('#sr').onclick=()=>change(false);$('#en').onclick=()=>change(true);
 }
 function change(v){
